@@ -70,11 +70,22 @@ class ChatRequest(BaseModel):
     _check_message = field_validator("message")(_not_blank)
 
 
+class InputResult(LayerResult):
+    """One layer's result for one input."""
+
+    input: str  # "message" or "documents[0]"
+    source: Source
+    layer: str
+
+
 class ChatResponse(BaseModel):
-    status: str
+    # verdict and risk_score are null when nothing was scanned.
+    verdict: Verdict | None
+    risk_score: float | None
     detection_active: bool
     detail: str
     documents_received: int
+    results: list[InputResult]
 
 
 class HealthResponse(BaseModel):

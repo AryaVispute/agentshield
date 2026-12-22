@@ -1,6 +1,6 @@
 # AgentShield policy. Checked when the app starts.
 
-# On/off switch for each layer. No detection is built yet.
+# On/off switch for each layer. Only the rules layer is built so far.
 layers:
   rules: true
   classifier: true

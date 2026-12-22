@@ -84,7 +84,7 @@ Total running cost must be $0.
 ## Chunks
 
 - [x] 1. Setup and FastAPI skeleton
-- [ ] 2. Rules layer
+- [x] 2. Rules layer
 - [ ] 3. Datasets and first benchmark
 - [ ] 4. ML classifier layer
 - [ ] 5. LLM connection, output check, full gateway, cost guard

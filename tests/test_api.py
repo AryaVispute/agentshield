@@ -26,8 +26,9 @@ def test_valid_chat(body, count):
     response = client.post("/v1/chat", json=body)
     assert response.status_code == 200
     data = response.json()
-    assert data["detection_active"] is False
-    assert "not active" in data["detail"]
+    assert data["detection_active"] is True
+    assert data["verdict"] == "allow"
+    assert len(data["results"]) == count + 1
     assert data["documents_received"] == count
 
 

@@ -1,0 +1,20 @@
+# AgentShield policy. Checked when the app starts.
+
+# On/off switch for each layer. No detection is built yet.
+layers:
+  rules: true
+  classifier: true
+  output_check: true
+  llm_judge: false
+
+# Risk scores are between 0 and 1. flag must be lower than block.
+# These are placeholders. They are not tuned.
+thresholds:
+  flag: 0.5
+  block: 0.8
+
+# Larger input is rejected with HTTP 413. Sizes are in characters.
+limits:
+  max_message_chars: 10000
+  max_document_chars: 100000
+  max_documents: 5

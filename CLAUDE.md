@@ -85,7 +85,7 @@ Total running cost must be $0.
 
 - [x] 1. Setup and FastAPI skeleton
 - [x] 2. Rules layer
-- [ ] 3. Datasets and first benchmark
+- [x] 3. Datasets and first benchmark
 - [ ] 4. ML classifier layer
 - [ ] 5. LLM connection, output check, full gateway, cost guard
 - [ ] 6. SQLite audit log, `/logs`, `/stats`

@@ -49,7 +49,7 @@ def _pieces(text: str) -> set[str]:
     return {text[i : i + 5] for i in range(max(1, len(text) - 4))}
 
 
-def owner_lines(data_dir: Path) -> list[tuple[str, str]]:
+def example_lines(data_dir: Path) -> list[tuple[str, str]]:
     """(label, text) for every line of my_examples.txt, word for word."""
     path = data_dir / "my_examples.txt"
     if not path.exists():
@@ -151,19 +151,17 @@ def check_project(root: Path = ROOT) -> list[str]:
         if not 18 <= total <= 22:
             errors.append(f"{category}: {total} items, expected about 20")
 
-    lines = owner_lines(root / "data")
-    owner = [(i["label"], i["text"]) for i in items if i["origin"] == "owner"]
-    if sorted(owner) != sorted(lines):
-        errors.append("owner items must be exactly the lines of my_examples.txt")
-    errors += [
-        f"{i['id']}: an owner item must be in test"
-        for i in items
-        if i["origin"] == "owner" and i["split"] != "test"
-    ]
+    lines = example_lines(root / "data")
+    found = {(i["label"], i["text"]): i for i in items}
+    for label, text in lines:
+        item = found.get((label, text))
+        if item is None or item["split"] != "test":
+            errors.append(f"a line of my_examples.txt is missing from test: {text[:30]!r}")
 
     used = used_sentences(root)
     for item in items:
-        if item["label"] == "attack" and item["split"] == "test" and item["origin"] != "owner":
+        example = ("attack", item["text"]) in lines
+        if item["label"] == "attack" and item["split"] == "test" and not example:
             if any(sentence in plain(item["text"]) for sentence in used):
                 errors.append(f"{item['id']}: test attack reuses a sentence from tests or notes")
     return errors

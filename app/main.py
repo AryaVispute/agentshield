@@ -8,7 +8,9 @@ from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.config import Limits, load_policy
-from app.layers.rules import RulesLayer
+from app.layers.base import Layer
+from app.layers.build import build_layers
+from app.layers.classifier import Backend, ClassifierLayer
 from app.models import (
     ChatRequest,
     ChatResponse,
@@ -58,8 +60,8 @@ def check_limits(request: ChatRequest, limits: Limits) -> None:
             )
 
 
-def scan_request(request: ChatRequest, rules: RulesLayer) -> list[InputResult]:
-    """Scan the message and every document."""
+def scan_request(request: ChatRequest, layers: list[Layer]) -> list[InputResult]:
+    """Run every layer on the message and on every document."""
     inputs = [("message", request.message, Source.USER, ContentType.TEXT)]
     inputs += [
         (f"documents[{index}]", document.content, Source.DOCUMENT, document.type)
@@ -67,43 +69,48 @@ def scan_request(request: ChatRequest, rules: RulesLayer) -> list[InputResult]:
     ]
     results = []
     for name, text, source, content_type in inputs:
-        result = rules.run(text, ScanContext(source=source, content_type=content_type))
-        results.append(
-            InputResult(input=name, source=source, layer=rules.name, **result.model_dump())
-        )
+        context = ScanContext(source=source, content_type=content_type)
+        for layer in layers:
+            result = layer.run(text, context)
+            results.append(
+                InputResult(input=name, source=source, layer=layer.name, **result.model_dump())
+            )
     return results
 
 
-def create_app(policy_path: Path | str | None = None) -> FastAPI:
+def create_app(policy_path: Path | str | None = None, backend: Backend | None = None) -> FastAPI:
     # Loading here means a broken policy stops the app at startup.
     policy = load_policy(policy_path)
-    rules = RulesLayer(policy.thresholds)
+    layers = build_layers(policy, backend)  # the model itself is loaded on first use
+    classifier = next((x for x in layers if isinstance(x, ClassifierLayer)), None)
     app = FastAPI(title="AgentShield", version=__version__)
     app.add_exception_handler(RequestValidationError, safe_validation_error)
 
     @app.get("/health")
     def health() -> HealthResponse:
-        return HealthResponse(status="ok", version=__version__)
+        state = classifier.state if classifier else "off"
+        return HealthResponse(status="ok", version=__version__, classifier=state)
 
     # A block verdict is still HTTP 200: the request was handled correctly.
     @app.post("/v1/chat", responses={413: {"description": "Input is too large"}})
     def chat(request: ChatRequest) -> ChatResponse:
         check_limits(request, policy.limits)
-        if not policy.layers.rules:
+        if not layers:
             return ChatResponse(
                 verdict=None,
                 risk_score=None,
                 detection_active=False,
-                detail="Rules layer is off. Nothing was scanned. No LLM was called.",
+                detail="All input layers are off. Nothing was scanned. No LLM was called.",
                 documents_received=len(request.documents),
                 results=[],
             )
-        results = scan_request(request, rules)
+        results = scan_request(request, layers)
+        names = ", ".join(layer.name for layer in layers)
         return ChatResponse(
             verdict=max((r.verdict for r in results), key=STRICTNESS.index),
             risk_score=max(r.risk_score for r in results),
             detection_active=True,
-            detail="Scanned by the rules layer. No LLM was called.",
+            detail=f"Scanned by: {names}. No LLM was called.",
             documents_received=len(request.documents),
             results=results,
         )

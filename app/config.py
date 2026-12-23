@@ -42,8 +42,14 @@ class Limits(_Strict):
     max_documents: int = Field(ge=0)
 
 
+class ClassifierSettings(_Strict):
+    model: str = Field(min_length=1)
+    revision: str = Field(pattern=r"^[0-9a-f]{40}$")  # a full commit id, so it cannot move
+
+
 class Policy(_Strict):
     layers: LayerSwitches
+    classifier: ClassifierSettings
     thresholds: Thresholds
     limits: Limits
 

@@ -91,3 +91,4 @@ class ChatResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     version: str
+    classifier: str  # off, not_loaded, ready or failed

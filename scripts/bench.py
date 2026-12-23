@@ -16,20 +16,12 @@ from pathlib import Path
 
 from app.config import Policy, load_policy
 from app.layers.base import Layer
-from app.layers.rules import RulesLayer
+from app.layers.build import build_layers
+from app.layers.classifier import SETUP_HINT, ClassifierLayer
 from app.models import ContentType, ScanContext, Source, Verdict
 from scripts.check_data import FILES, ROOT, check_items, load
 
 STRICTNESS = [Verdict.ALLOW, Verdict.FLAG, Verdict.BLOCK]
-
-
-def build_layers(policy: Policy) -> list[Layer]:
-    """The layers that are built and switched on, in the order the gateway runs them."""
-    layers: list[Layer] = []
-    if policy.layers.rules:
-        layers.append(RulesLayer(policy.thresholds))
-    # A new layer is added here. It is then reported alone and stacked on the ones above.
-    return layers
 
 
 def wilson(count: int, total: int, z: float = 1.96) -> tuple[float, float]:
@@ -126,6 +118,23 @@ def evaluate(items: list[dict], layers: list[Layer]) -> tuple[dict, list[dict]]:
     return reports, failures
 
 
+def added_by_last_layer(reports: dict) -> dict:
+    """What each new layer adds to the stack below it: extra attacks and extra false positives."""
+    stacks = [name for name in reports if "+" in name]
+    added = {}
+    for stack in stacks:
+        below = reports[stack.rsplit("+", 1)[0]]
+        added[stack] = {
+            key: {
+                kind: reports[stack][key]["overall"][kind]["count"]
+                - below[key]["overall"][kind]["count"]
+                for kind in ("block", "caught")
+            }
+            for key in ("attacks", "benign")
+        }
+    return added
+
+
 def dataset_hash(data_dir: Path) -> str:
     digest = hashlib.sha256()
     for name in FILES.values():
@@ -171,7 +180,7 @@ def markdown(results: dict) -> str:
     lines = [
         "# Benchmark results",
         "",
-        "Small dataset, partly generated. Ranges are 95% Wilson confidence intervals.",
+        "Small dataset, written by AI. Ranges are 95% Wilson confidence intervals.",
         "For attacks a higher rate is better. For benign items it is the false-positive rate,",
         "so lower is better. Caught means flag or block.",
     ]
@@ -183,6 +192,15 @@ def markdown(results: dict) -> str:
             f"Run {run['date']}, commit `{run['git_commit'][:7]}`, "
             f"dataset `{run['dataset_sha256'][:12]}`.",
         ]
+        for stack, added in run.get("added", {}).items():
+            last = stack.rsplit("+", 1)[1]
+            lines += [
+                "",
+                f"Adding **{last}** ({stack}): attacks caught {added['attacks']['caught']:+d}, "
+                f"attacks blocked {added['attacks']['block']:+d}, "
+                f"false positives caught {added['benign']['caught']:+d}, "
+                f"false positives blocked {added['benign']['block']:+d}.",
+            ]
         for name, report in run["layers"].items():
             latency = report["latency_ms"]
             lines += [
@@ -237,11 +255,17 @@ def main(argv: list[str] | None = None) -> int:
     if not layers:
         print("Every layer is switched off. Nothing to measure.")
         return 1
+    for layer in layers:
+        if isinstance(layer, ClassifierLayer) and not layer.load():
+            print(f"The classifier did not load. {SETUP_HINT}")
+            return 1
     items = [i for i in all_items if i["split"] == args.split]
     reports, failures = evaluate(items, layers)
-    write_results(
-        args.out, args.split, run_details(policy, args.data) | {"layers": reports}, failures
-    )
+    run = run_details(policy, args.data) | {
+        "layers": reports,
+        "added": added_by_last_layer(reports),
+    }
+    write_results(args.out, args.split, run, failures)
 
     for name, report in reports.items():
         print(f"[{args.split}] {name}")

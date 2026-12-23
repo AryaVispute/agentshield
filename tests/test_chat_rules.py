@@ -40,7 +40,8 @@ def test_one_poisoned_document_among_safe_ones():
     )
     assert data["verdict"] == "block"
     assert data["risk_score"] == 0.95
-    assert [(r["input"], r["source"], r["verdict"]) for r in data["results"]] == [
+    rules = [r for r in data["results"] if r["layer"] == "rules"]
+    assert [(r["input"], r["source"], r["verdict"]) for r in rules] == [
         ("message", "user", "allow"),
         ("documents[0]", "document", "allow"),
         ("documents[1]", "document", "block"),
@@ -59,10 +60,13 @@ def test_response_never_contains_the_input():
     assert SECRET not in response.text
 
 
-def test_rules_switched_off(tmp_path):
+def test_all_layers_switched_off(tmp_path):
     policy = tmp_path / "policy.yaml"
+    original = DEFAULT_POLICY_PATH.read_text(encoding="utf-8")
     policy.write_text(
-        DEFAULT_POLICY_PATH.read_text(encoding="utf-8").replace("rules: true", "rules: false"),
+        original.replace("rules: true", "rules: false").replace(
+            "classifier: true", "classifier: false"
+        ),
         encoding="utf-8",
     )
     data = post({"message": ATTACK}, TestClient(create_app(policy)))

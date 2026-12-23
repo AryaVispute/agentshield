@@ -11,7 +11,9 @@ LIMITS = load_policy().limits
 def test_health():
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": "0.1.0"}
+    data = response.json()
+    assert (data["status"], data["version"]) == ("ok", "0.1.0")
+    assert data["classifier"] in {"not_loaded", "ready"}  # ready if another test used it
 
 
 @pytest.mark.parametrize(
@@ -28,7 +30,7 @@ def test_valid_chat(body, count):
     data = response.json()
     assert data["detection_active"] is True
     assert data["verdict"] == "allow"
-    assert len(data["results"]) == count + 1
+    assert len(data["results"]) == 2 * (count + 1)  # rules and classifier
     assert data["documents_received"] == count
 
 

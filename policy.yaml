@@ -1,11 +1,16 @@
 # AgentShield policy. Checked when the app starts.
 
-# On/off switch for each layer. Only the rules layer is built so far.
+# On/off switch for each layer. Rules and classifier are built so far.
 layers:
   rules: true
   classifier: true
   output_check: true
   llm_judge: false
+
+# The classifier model, pinned to one exact revision.
+classifier:
+  model: protectai/deberta-v3-base-prompt-injection-v2
+  revision: 90c9989b1a342275dd0d1a95aad283c04e075671
 
 # Risk scores are between 0 and 1. flag must be lower than block.
 # These are placeholders. They are not tuned.

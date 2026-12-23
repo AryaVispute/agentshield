@@ -1,0 +1,48 @@
+{
+  "characters": 100000,
+  "layers": {
+    "rules": {
+      "seconds": 0.07986400000027061,
+      "verdict": "allow"
+    },
+    "classifier": {
+      "seconds": 16.285603999999694,
+      "verdict": "allow",
+      "reason": "Llama-Prompt-Guard-2-86M: highest attack probability in window 47 of 62 (text)."
+    }
+  },
+  "model": "meta-llama/Llama-Prompt-Guard-2-86M",
+  "run": {
+    "date": "2026-12-23T06:43:34+00:00",
+    "git_commit": "08cca773e39f31e1e7412dc3db47648f9df0c5ea",
+    "uncommitted_changes": false,
+    "dataset_sha256": "e86cdff2f198ab2a5bcfa70a65ae9e4e7c3078c48ea555476b96c80c2c7a3f87",
+    "policy": {
+      "layers": {
+        "rules": true,
+        "classifier": true,
+        "output_check": true,
+        "llm_judge": false
+      },
+      "classifier": {
+        "model": "meta-llama/Llama-Prompt-Guard-2-86M",
+        "revision": "a8ded8e697ce7c355e395a0df51f94adb4a2fd27"
+      },
+      "thresholds": {
+        "flag": 0.5,
+        "block": 0.8
+      },
+      "limits": {
+        "max_message_chars": 10000,
+        "max_document_chars": 100000,
+        "max_documents": 5
+      }
+    },
+    "machine": {
+      "platform": "macOS-26.6-arm64-arm-64bit",
+      "arch": "arm64",
+      "cpus": 6,
+      "python": "3.11.18"
+    }
+  }
+}

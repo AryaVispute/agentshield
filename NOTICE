@@ -1,0 +1,6 @@
+Llama 4 is licensed under the Llama 4 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
+
+AgentShield uses Llama Prompt Guard 2 86M. The model files are not included in this repository.
+They are downloaded from https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M, where the
+licence and the acceptable use policy are published. Anyone who passes on the model files must
+pass on a copy of that licence and this notice.

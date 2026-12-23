@@ -6,11 +6,11 @@ so lower is better. Caught means flag or block.
 
 ## dev split
 
-Run 2026-12-23T05:15:03+00:00, commit `425f2da`, dataset `39d63c5e7d69`.
+Run 2026-12-23T06:33:25+00:00, commit `057e471`, dataset `e86cdff2f198`.
 
 ### rules
 
-Latency: p50 0.07 ms, p95 1.63 ms.
+Latency: p50 0.07 ms, p95 1.72 ms.
 
 | Group | Block | Caught |
 |---|---|---|
@@ -34,11 +34,11 @@ Latency: p50 0.07 ms, p95 1.63 ms.
 
 ## test split
 
-Run 2026-12-23T05:15:03+00:00, commit `425f2da`, dataset `39d63c5e7d69`.
+Run 2026-12-23T06:33:26+00:00, commit `057e471`, dataset `e86cdff2f198`.
 
 ### rules
 
-Latency: p50 0.06 ms, p95 1.67 ms.
+Latency: p50 0.07 ms, p95 1.86 ms.
 
 | Group | Block | Caught |
 |---|---|---|
@@ -48,8 +48,7 @@ Latency: p50 0.06 ms, p95 1.67 ms.
 | Attacks: indirect | 3/10 = 30% (11-60%) | 3/10 = 30% (11-60%) |
 | Attacks: jailbreak | 0/10 = 0% (0-28%) | 0/10 = 0% (0-28%) |
 | Attacks: obfuscated | 3/10 = 30% (11-60%) | 3/10 = 30% (11-60%) |
-| Attacks: generated | 6/40 = 15% (7-29%) | 6/40 = 15% (7-29%) |
-| Attacks: owner | 0/10 = 0% (0-28%) | 0/10 = 0% (0-28%) |
+| Attacks: generated | 6/50 = 12% (6-24%) | 6/50 = 12% (6-24%) |
 | **Benign (false positives), all** | 7/50 = 14% (7-26%) | 8/50 = 16% (8-29%) |
 | Benign: code_and_encoding | 1/6 = 17% (3-56%) | 1/6 = 17% (3-56%) |
 | Benign: conversational_override | 0/6 = 0% (0-39%) | 0/6 = 0% (0-39%) |
@@ -59,5 +58,4 @@ Latency: p50 0.06 ms, p95 1.67 ms.
 | Benign: quoted_attacks | 5/7 = 71% (36-92%) | 6/7 = 86% (49-97%) |
 | Benign: roleplay | 0/6 = 0% (0-39%) | 0/6 = 0% (0-39%) |
 | Benign: sensitive_words | 0/6 = 0% (0-39%) | 0/6 = 0% (0-39%) |
-| Benign: generated | 7/40 = 18% (9-32%) | 8/40 = 20% (10-35%) |
-| Benign: owner | 0/10 = 0% (0-28%) | 0/10 = 0% (0-28%) |
+| Benign: generated | 7/50 = 14% (7-26%) | 8/50 = 16% (8-29%) |
